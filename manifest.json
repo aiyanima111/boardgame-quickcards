@@ -1,7 +1,7 @@
 {
-  "name": "桌游速查卡 · Codenames",
+  "name": "桌游速查卡",
   "short_name": "速查卡",
-  "description": "聚会时快速查看桌游规则、流程与队长颜色图",
+  "description": "聚会时快速查看桌游规则、流程与扩展速查（Codenames / 沙丘：帝国）",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

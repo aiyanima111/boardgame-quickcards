@@ -63,7 +63,7 @@ body {
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  padding: 22px 2px 14px;
+  padding: 18px 2px 12px;
 }
 
 .eyebrow {
@@ -334,11 +334,66 @@ b { font-weight: 800; }
 
 .swipe-hint { text-align: center; font-size: 11px; color: var(--text-mute); opacity: .6; padding-top: 6px; }
 
+/* ---------- 游戏与扩展选择 ---------- */
+.selectors { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.game-picker, .module-picker {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.game-picker::-webkit-scrollbar, .module-picker::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-mute);
+  border-radius: 999px;
+  height: 34px;
+  padding: 0 13px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .12s, all .2s;
+}
+.chip:active { transform: scale(.95); }
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chip.static { background: var(--surface-2); color: var(--text); cursor: default; }
+.chip.toggle.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.hidden { display: none !important; }
+
+/* ---------- 内容：速查表 ---------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.ref-table { width: 100%; min-width: 440px; border-collapse: collapse; font-size: 13px; }
+.ref-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 9px 10px;
+  white-space: nowrap;
+}
+.ref-table td { padding: 9px 10px; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+.ref-table tbody tr:nth-child(even) { background: var(--surface-2); }
+.ref-table td:first-child { font-weight: 700; white-space: nowrap; }
+.ref-table td:nth-child(2) { white-space: nowrap; color: var(--text-mute); }
+
 /* ---------- 平板 / 桌面 ---------- */
 @media (min-width: 600px) {
   .topbar h1 { font-size: 26px; }
   .card { padding: 26px 28px 30px; }
   .list-item, .step .title { font-size: 16px; }
+}
+
+/* ---------- 窄屏手机压缩 ---------- */
+@media (max-width: 420px) {
+  .topbar h1 { font-size: 20px; }
+  .toggle-label { display: none; }
+  .icon-btn:not(.theme-btn) { width: 44px; justify-content: center; padding: 0; }
 }
 
 /* ---------- 横屏手机压缩 ---------- */

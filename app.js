@@ -1,32 +1,35 @@
 /* ============================================================
    桌游速查卡 — 交互逻辑
-   负责：卡片渲染/切换、视角切换、主题、回合计数、队长颜色图
+   负责：多游戏切换、扩展开关、卡片渲染/切换、视角、主题、回合计数、队长颜色图
    ============================================================ */
 
 (function () {
   'use strict';
 
-  var game = window.GAME_DATA;
-  var cards = game.cards;
+  var games = window.GAMES || [window.GAME_DATA];
+  var cards = [];
 
   var STORE = {
     theme: 'cc_theme',
-    round: 'cc_round',
-    board: 'cc_board',
-    view: 'cc_view'
+    game: 'cc_game',
+    board: 'cc_codenames_board'
   };
 
   var state = {
+    gameId: load(STORE.game, games[0].id),
     index: 0,
-    view: load(STORE.view, 'player'),   // 'player' | 'host'
+    view: 'player',       // 'player' | 'host'
     theme: load(STORE.theme, 'light'),
-    round: parseInt(load(STORE.round, '1'), 10) || 1,
+    round: 1,
+    modules: [],         // 当前游戏已启用的扩展 id
     board: null
   };
 
   var el = {
     title: document.getElementById('game-title'),
     meta: document.getElementById('game-meta'),
+    gamePicker: document.getElementById('game-picker'),
+    modulePicker: document.getElementById('module-picker'),
     card: document.getElementById('card'),
     icon: document.getElementById('card-icon'),
     cardTitle: document.getElementById('card-title'),
@@ -37,6 +40,8 @@
     viewToggle: document.getElementById('view-toggle'),
     viewLabel: document.getElementById('view-label'),
     themeToggle: document.getElementById('theme-toggle'),
+    roundLabel: document.getElementById('round-label'),
+    roundPlusLabel: document.getElementById('round-plus-label'),
     roundNumber: document.getElementById('round-number'),
     roundPlus: document.getElementById('round-plus'),
     roundMinus: document.getElementById('round-minus'),
@@ -57,25 +62,153 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  function gameKey(suffix) { return 'cc_' + state.gameId + '_' + suffix; }
+
+  function currentGame() {
+    for (var i = 0; i < games.length; i++) {
+      if (games[i].id === state.gameId) return games[i];
+    }
+    return games[0];
+  }
+
+  function enabledModules() {
+    var avail = (currentGame().modules || []).map(function (m) { return m.id; });
+    return ['base'].concat(state.modules.filter(function (m) { return avail.indexOf(m) >= 0; }));
+  }
+
+  function matchModule(entry) {
+    if (!entry.module) return true;
+    var mods = Array.isArray(entry.module) ? entry.module : [entry.module];
+    var on = enabledModules();
+    return mods.some(function (m) { return on.indexOf(m) >= 0; });
+  }
+
+  function visibleEntries(arr) {
+    return (arr || []).filter(matchModule);
+  }
+
+  function visibleCards() {
+    var on = enabledModules();
+    return currentGame().cards.filter(function (c) {
+      if (!c.modules) return true;
+      return c.modules.some(function (m) { return on.indexOf(m) >= 0; });
+    });
+  }
 
   /* ---------- 初始化 ---------- */
   function init() {
+    var valid = games.some(function (g) { return g.id === state.gameId; });
+    if (!valid) {
+      state.gameId = games[0].id;
+      save(STORE.game, state.gameId);
+    }
+
     document.documentElement.setAttribute('data-theme', state.theme);
     el.themeToggle.textContent = state.theme === 'dark' ? '☀️' : '🌙';
 
-    el.title.textContent = game.name;
-    el.meta.textContent = game.subtitle + ' · ' + game.minPlayers + '–' + game.maxPlayers + ' 人 · ' + game.duration;
-    document.documentElement.style.setProperty('--accent', game.accent || '#e8543f');
-
+    loadGameState();
+    applyGameHeader();
+    renderSelectors();
     renderTabs();
     renderCard();
     renderRound();
     renderView();
     bindEvents();
-    restoreBoard();
 
     // 看过了就淡出滑动提示
     setTimeout(function () { el.swipeHint.style.opacity = '0'; }, 5000);
+  }
+
+  function loadGameState() {
+    var g = currentGame();
+    var round = parseInt(load(gameKey('round'), '1'), 10) || 1;
+    state.round = Math.max(1, round);
+    state.view = load(gameKey('view'), 'player');
+
+    var mods = [];
+    try { mods = JSON.parse(load(gameKey('modules'), '[]')) || []; } catch (e) {}
+    var avail = (g.modules || []).map(function (m) { return m.id; });
+    state.modules = mods.filter(function (m) { return avail.indexOf(m) >= 0; });
+
+    state.board = null;
+    if (g.id === 'codenames') {
+      try {
+        var raw = localStorage.getItem(STORE.board);
+        if (raw) state.board = JSON.parse(raw);
+      } catch (e) {}
+    }
+    cards = visibleCards();
+  }
+
+  /* ---------- 游戏与扩展选择 ---------- */
+  function renderSelectors() {
+    var g = currentGame();
+
+    el.gamePicker.innerHTML = '';
+    games.forEach(function (item) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (item.id === state.gameId ? ' active' : '');
+      b.textContent = item.name;
+      b.addEventListener('click', function () { switchGame(item.id); });
+      el.gamePicker.appendChild(b);
+    });
+
+    el.modulePicker.innerHTML = '';
+    if (!g.modules || !g.modules.length) {
+      el.modulePicker.classList.add('hidden');
+      return;
+    }
+    el.modulePicker.classList.remove('hidden');
+
+    var base = document.createElement('span');
+    base.className = 'chip static';
+    base.textContent = '基础';
+    el.modulePicker.appendChild(base);
+
+    g.modules.forEach(function (m) {
+      var on = state.modules.indexOf(m.id) >= 0;
+      var b = document.createElement('button');
+      b.className = 'chip toggle' + (on ? ' active' : '');
+      b.textContent = (on ? '✓ ' : '+ ') + m.label;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.addEventListener('click', function () { toggleModule(m.id); });
+      el.modulePicker.appendChild(b);
+    });
+  }
+
+  function applyGameHeader() {
+    var g = currentGame();
+    el.title.textContent = g.name;
+    el.meta.textContent = g.subtitle + ' · ' + g.minPlayers + '–' + g.maxPlayers + ' 人 · ' + g.duration;
+    document.documentElement.style.setProperty('--accent', g.accent || '#e8543f');
+  }
+
+  function switchGame(id) {
+    if (id === state.gameId) return;
+    state.gameId = id;
+    save(STORE.game, id);
+    loadGameState();
+    state.index = 0;
+    applyGameHeader();
+
+    renderSelectors();
+    renderTabs();
+    renderCard();
+    renderRound();
+    renderView();
+  }
+
+  function toggleModule(id) {
+    var i = state.modules.indexOf(id);
+    if (i >= 0) state.modules.splice(i, 1);
+    else state.modules.push(id);
+    save(gameKey('modules'), JSON.stringify(state.modules));
+    cards = visibleCards();
+    if (state.index >= cards.length) state.index = cards.length - 1;
+    if (state.index < 0) state.index = 0;
+    renderSelectors();
+    renderTabs();
+    renderCard();
   }
 
   /* ---------- 底部 tab ---------- */
@@ -102,6 +235,7 @@
   /* ---------- 卡片渲染（按 type 分发） ---------- */
   function renderCard() {
     var card = cards[state.index];
+    if (!card) return;
     el.icon.textContent = card.icon;
     el.cardTitle.textContent = card.title;
     el.cardSubtitle.textContent = card.subtitle;
@@ -112,6 +246,7 @@
       case 'list':       html = renderList(card); break;
       case 'goal':       html = renderGoal(card); break;
       case 'steps':      html = renderSteps(card); break;
+      case 'table':      html = renderTable(card); break;
       case 'spymaster':  html = renderSpymaster(card); break;
       default:           html = '<p>' + esc(card.subtitle || '') + '</p>';
     }
@@ -126,7 +261,7 @@
   }
 
   function renderList(card) {
-    return '<div class="list">' + card.items.map(function (item) {
+    return '<div class="list">' + visibleEntries(card.items).map(function (item) {
       return '<div class="list-item"><span class="tag">' + esc(item.tag) + '</span>' +
              '<span class="text">' + item.text + '</span></div>';
     }).join('') + '</div>';
@@ -134,18 +269,30 @@
 
   function renderGoal(card) {
     return '<div class="goal-headline">' + esc(card.headline) + '</div>' +
-      '<div class="point-grid">' + card.points.map(function (p) {
+      '<div class="point-grid">' + visibleEntries(card.points).map(function (p) {
         return '<div class="point ' + esc(p.cls) + '"><div class="label">' + esc(p.label) +
                '</div><div class="value">' + esc(p.value) + '</div></div>';
       }).join('') + '</div>';
   }
 
   function renderSteps(card) {
-    return '<div class="steps">' + card.steps.map(function (s) {
+    return '<div class="steps">' + visibleEntries(card.steps).map(function (s) {
       return '<div class="step"><span class="phase">' + esc(s.phase) + '</span>' +
              '<div><div class="title">' + esc(s.title) + '</div>' +
              '<div class="detail">' + esc(s.detail) + '</div></div></div>';
     }).join('') + '</div>';
+  }
+
+  function renderTable(card) {
+    var head = '<thead><tr>' + card.columns.map(function (c) {
+      return '<th>' + esc(c) + '</th>';
+    }).join('') + '</tr></thead>';
+    var body = '<tbody>' + visibleEntries(card.rows).map(function (r) {
+      return '<tr>' + r.cells.map(function (cell) {
+        return '<td>' + esc(cell) + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    return '<div class="table-wrap"><table class="ref-table">' + head + body + '</table></div>';
   }
 
   function renderSpymaster(card) {
@@ -185,9 +332,10 @@
   }
 
   function generateBoard() {
+    var g = currentGame();
     var colors = []
       .concat(Array(9).fill('red'), Array(8).fill('blue'), Array(1).fill('black'), Array(7).fill('white'));
-    var words = shuffle(game.wordPool).slice(0, 25);
+    var words = shuffle(g.wordPool || []).slice(0, 25);
     var shuffledColors = shuffle(colors);
     state.board = words.map(function (w, i) {
       return { word: w, color: shuffledColors[i], revealed: false };
@@ -197,13 +345,6 @@
 
   function saveBoard() {
     try { localStorage.setItem(STORE.board, JSON.stringify(state.board)); } catch (e) {}
-  }
-
-  function restoreBoard() {
-    try {
-      var raw = localStorage.getItem(STORE.board);
-      if (raw) state.board = JSON.parse(raw);
-    } catch (e) {}
   }
 
   /* ---------- 卡片内事件 ---------- */
@@ -236,19 +377,29 @@
   }
 
   /* ---------- 回合 ---------- */
-  function renderRound() { el.roundNumber.textContent = state.round; }
+  function renderRound() {
+    var label = currentGame().roundLabel || '回合';
+    el.roundLabel.textContent = label;
+    el.roundPlusLabel.textContent = '+1 ' + label;
+    el.roundNumber.textContent = state.round;
+  }
   function setRound(n) {
     state.round = Math.max(1, n);
-    save(STORE.round, String(state.round));
+    save(gameKey('round'), String(state.round));
     renderRound();
   }
 
   /* ---------- 视角 ---------- */
   function renderView() {
+    var hostOnly = !!currentGame().hasHostOnly;
+    el.viewToggle.classList.toggle('hidden', !hostOnly);
+    if (!hostOnly) return;
+
     var host = state.view === 'host';
     el.viewToggle.classList.toggle('host-mode', host);
     el.viewLabel.textContent = host ? '主持人视角' : '玩家视角';
     el.viewToggle.querySelector('.toggle-icon').textContent = host ? '🎩' : '👁';
+
     // 底部 tab 上的锁提示
     el.tabbar.querySelectorAll('.tab').forEach(function (t, i) {
       t.classList.toggle('host-locked', !!cards[i].hostOnly && !host);
@@ -257,7 +408,7 @@
 
   function toggleView() {
     state.view = state.view === 'host' ? 'player' : 'host';
-    save(STORE.view, state.view);
+    save(gameKey('view'), state.view);
     renderView();
     renderCard();
   }
