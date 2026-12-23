@@ -1,11 +1,11 @@
-/* 离线缓存：首次联网加载后，之后断网也能用 */
-var CACHE = 'boardgame-quickcards-v6';
+/* 离线缓存：联网时优先取最新，断网时回退缓存 */
+var CACHE = 'boardgame-quickcards-v7';
 var ASSETS = [
   './',
-  './index.html?v=5',
-  './styles.css?v=5',
-  './data.js?v=5',
-  './app.js?v=5',
+  './index.html?v=6',
+  './styles.css?v=6',
+  './data.js?v=6',
+  './app.js?v=6',
   './manifest.json',
   './icon.svg'
 ];
@@ -27,13 +27,18 @@ self.addEventListener('activate', function (e) {
 });
 
 self.addEventListener('fetch', function (e) {
+  if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then(function (cached) {
-      return cached || fetch(e.request).then(function (res) {
+    fetch(e.request).then(function (res) {
+      if (res && res.ok) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-        return res;
-      }).catch(function () { return caches.match('./index.html'); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(e.request).then(function (cached) {
+        return cached || caches.match('./index.html?v=6');
+      });
     })
   );
 });
