@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5f0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>桌游速查卡 · Codenames</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="eyebrow">桌游速查卡</span>
+        <h1 id="game-title">载入中…</h1>
+        <div class="meta" id="game-meta"></div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="view-toggle" title="切换视角" aria-label="切换视角">
+          <span class="toggle-icon">👁</span>
+          <span class="toggle-label" id="view-label">玩家视角</span>
+        </button>
+        <button class="icon-btn theme-btn" id="theme-toggle" title="切换主题" aria-label="切换主题">🌙</button>
+      </div>
+    </header>
+
+    <!-- 回合计数条 -->
+    <div class="roundbar" id="roundbar">
+      <div class="round-info">
+        <span class="round-label">第</span>
+        <strong id="round-number">1</strong>
+        <span class="round-label">回合</span>
+      </div>
+      <div class="round-actions">
+        <button class="round-btn" id="round-minus" title="上一回合">−</button>
+        <button class="round-btn primary" id="round-plus" title="下一回合">+1 回合</button>
+        <button class="round-btn ghost" id="round-reset" title="重置回合">重置</button>
+      </div>
+    </div>
+
+    <!-- 卡片舞台 -->
+    <main class="stage">
+      <div class="card" id="card">
+        <div class="card-head">
+          <span class="card-icon" id="card-icon"></span>
+          <div class="card-titles">
+            <h2 id="card-title"></h2>
+            <p id="card-subtitle"></p>
+          </div>
+          <span class="card-count" id="card-count"></span>
+        </div>
+        <div class="card-body" id="card-body"></div>
+      </div>
+    </main>
+
+    <!-- 底部卡片导航 -->
+    <nav class="tabbar" id="tabbar" aria-label="卡片导航"></nav>
+
+    <!-- 左右滑动提示 -->
+    <div class="swipe-hint" id="swipe-hint">← 左右滑动切换卡片 →</div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

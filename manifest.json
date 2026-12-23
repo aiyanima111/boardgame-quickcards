@@ -1,0 +1,19 @@
+{
+  "name": "桌游速查卡 · Codenames",
+  "short_name": "速查卡",
+  "description": "聚会时快速查看桌游规则、流程与队长颜色图",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f1ea",
+  "theme_color": "#e8543f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
