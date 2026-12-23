@@ -1,11 +1,11 @@
 /* 离线缓存：首次联网加载后，之后断网也能用 */
-var CACHE = 'boardgame-quickcards-v5';
+var CACHE = 'boardgame-quickcards-v6';
 var ASSETS = [
   './',
-  './index.html?v=4',
-  './styles.css?v=4',
-  './data.js?v=4',
-  './app.js?v=4',
+  './index.html?v=5',
+  './styles.css?v=5',
+  './data.js?v=5',
+  './app.js?v=5',
   './manifest.json',
   './icon.svg'
 ];

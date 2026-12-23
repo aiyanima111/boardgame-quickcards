@@ -275,11 +275,12 @@
       }).join('') + '</div>';
   }
 
+  // detail 与 list 的 text 一样允许内嵌 <span class="hl"> / <b> 富文本，不做转义
   function renderSteps(card) {
     return '<div class="steps">' + visibleEntries(card.steps).map(function (s) {
       return '<div class="step"><span class="phase">' + esc(s.phase) + '</span>' +
              '<div><div class="title">' + esc(s.title) + '</div>' +
-             '<div class="detail">' + esc(s.detail) + '</div></div></div>';
+             '<div class="detail">' + (s.detail || '') + '</div></div></div>';
     }).join('') + '</div>';
   }
 
