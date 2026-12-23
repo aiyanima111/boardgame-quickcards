@@ -1,0 +1,5 @@
+# WorkBuddy 项目记忆与会话数据，不公开
+.workbuddy/
+
+# 原始规则书 / 参考材料，仅本地管理
+rules/
