@@ -1,11 +1,11 @@
 /* 离线缓存：联网时优先取最新，断网时回退缓存 */
-var CACHE = 'boardgame-quickcards-v7';
+var CACHE = 'boardgame-quickcards-v8';
 var ASSETS = [
   './',
-  './index.html?v=6',
-  './styles.css?v=6',
-  './data.js?v=6',
-  './app.js?v=6',
+  './index.html?v=7',
+  './styles.css?v=7',
+  './data.js?v=7',
+  './app.js?v=7',
   './manifest.json',
   './icon.svg'
 ];
@@ -37,7 +37,7 @@ self.addEventListener('fetch', function (e) {
       return res;
     }).catch(function () {
       return caches.match(e.request).then(function (cached) {
-        return cached || caches.match('./index.html?v=6');
+        return cached || caches.match('./index.html?v=7');
       });
     })
   );
