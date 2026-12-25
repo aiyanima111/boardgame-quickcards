@@ -20,11 +20,43 @@ window.GAMES = [
     /* 卡片顺序 = 玩家浏览顺序 */
     cards: [
       {
+        id: 'resources',
+        icon: '📚',
+        title: '规则资料',
+        subtitle: '规则书 · BGG · 出版社',
+        type: 'resources',
+        section: 'resources',
+        group: '规则资料',
+        links: [
+          { icon: '🌐', title: 'BoardGameGeek · Codenames', desc: '评分、版本、规则文件与讨论区', url: 'https://boardgamegeek.com/boardgame/178900/codenames', tag: 'BGG' },
+          { icon: '🏢', title: 'Czech Games Edition 官网', desc: '出版社与官方资源', url: 'https://czechgames.com/en/codenames/', tag: '官网' }
+        ],
+        localNote: '本地无单独规则书 PDF；中文规则以盒内说明书为准，本页速查卡据官方规则整理。'
+      },
+      {
+        id: 'components',
+        icon: '🧰',
+        title: '组件清单',
+        subtitle: '按人数同步需要的配件',
+        type: 'components',
+        section: 'setup',
+        group: '按人数组件',
+        items: [
+          { tag: '共用', text: '25 张代号词卡摆成 5×5、卡片架、40 张密钥卡、1 支沙漏；红 / 蓝特工卡各 8 张、双面特工卡 1 张、中立卡 7 张、刺客卡 1 张，放在两位队长之间。' },
+          { tag: '先手', text: '抽 1 张密钥卡插进卡架（任意一面朝上，不要挑），四边亮灯决定先手队；双面特工卡翻到先手颜色，先手队 9 张、后手队 8 张。' },
+          { tag: '4–8', text: '标准局：分两队，每队选 1 名<span class="hl">队长</span>，其余为猜手；两队各至少 2 人，人数尽量均等。', minPlayers: 4, maxPlayers: 8 },
+          { tag: '2', text: '双人变体：两人同队轮流当队长与猜手，按规则书双人模式由一人代管对方队伍并计分。', minPlayers: 2, maxPlayers: 2 },
+          { tag: '3', text: '三人变体：一人固定当队长，另两人猜手并轮换；详见规则书三人模式。', minPlayers: 3, maxPlayers: 3 }
+        ]
+      },
+      {
         id: 'setup',
         icon: '🎴',
         title: '开局设置',
         subtitle: '两分钟摆好',
         type: 'list',
+        section: 'setup',
+        group: '开局摆桌',
         items: [
           { tag: '01', text: '分成两队，每队选一名<span class="hl">队长</span>（Spymaster），只有队长能看颜色图。' },
           { tag: '02', text: '桌面摆出 <span class="hl">25 张词卡</span>，排成 5×5 网格。' },
@@ -33,11 +65,28 @@ window.GAMES = [
         ]
       },
       {
+        id: 'tips',
+        icon: '💡',
+        title: '策略要点',
+        subtitle: '给队长与猜手的几条建议',
+        type: 'list',
+        section: 'learn',
+        group: '策略要点',
+        items: [
+          { tag: '1', text: '队长第一件事：先在密钥卡上找到<span class="hl">刺客</span>对应的词，出提示前过一遍会不会误伤。' },
+          { tag: '2', text: '新手队长从「<span class="hl">2</span>」起步：稳稳吃下两个词、干净交出回合，比赌 4 更不容易翻车。' },
+          { tag: '3', text: '猜手摸对后可以<span class="hl">主动收手</span>；次数用不完不浪费，摸错却会立刻结束回合，甚至帮对方推进。' },
+          { tag: '4', text: '开局前花一分钟约定<span class="hl">谐音、组词、专有名词</span>算不算合法，避免现场扯皮。' }
+        ]
+      },
+      {
         id: 'goal',
         icon: '🎯',
         title: '游玩目标',
         subtitle: '怎样算赢',
         type: 'goal',
+        section: 'learn',
+        group: '回合结束',
         headline: '先找齐己方全部词卡的一方获胜',
         points: [
           { label: '红队', value: '找齐 9 张红卡', cls: 'red' },
@@ -52,6 +101,8 @@ window.GAMES = [
         title: '回合流程',
         subtitle: '一轮四步',
         type: 'steps',
+        section: 'learn',
+        group: '流程详解',
         steps: [
           { phase: 'STEP 1', title: '队长出提示', detail: '说一个提示词 + 一个数字，暗示场上有几张己方词卡。例如「水果 3」。' },
           { phase: 'STEP 2', title: '队友猜词', detail: '猜手可以猜「数字 + 1」张词卡（多出来的那张叫额外一猜）。' },
@@ -60,11 +111,45 @@ window.GAMES = [
         ]
       },
       {
+        id: 'faq',
+        icon: '❓',
+        title: '常见问题 FAQ',
+        subtitle: '点开看答案',
+        type: 'faq',
+        section: 'reference',
+        group: 'FAQ',
+        items: [
+          { q: '猜满提示数字之后还能继续猜吗？', a: '可以。猜满数字且全中时，可选择再猜 1 次「额外一猜」，也可以随时主动收手。额外一猜猜错照样结束回合；踩到刺客则直接判负。' },
+          { q: '提示词能不能说桌上还看得见的词？', a: '不能。提示不能是桌上任何仍可见的代号词，也不能说它的谐音或变体；已被盖住的词才解禁。' },
+          { q: '猜到对方颜色的词算谁的？', a: '由队长把对方颜色的特工卡盖上去，等于帮对方推进 1 张，且本队回合立刻结束。' },
+          { q: '沙漏是强制计时器吗？', a: '不是。谁想太久，任何人都可以翻沙漏催他在漏完前决定；想严格计时可另用官方 App。' }
+        ]
+      },
+      {
+        id: 'flow',
+        icon: '🧭',
+        title: '回合流程图',
+        subtitle: '一眼看清顺序',
+        type: 'flow',
+        section: 'reference',
+        group: '回合流程图',
+        nodes: [
+          { n: '1', title: '摆桌', sub: '5×5 词卡 · 队长看密钥卡' },
+          { n: '2', title: '队长提示', sub: '一个词 + 一个数字' },
+          { n: '3', title: '队友猜词', sub: '最多「数字 + 1」次' },
+          { n: '4', title: '翻牌判定', sub: '猜中继续 / 猜错换边 / 刺客即负' },
+          { n: '5', title: '换队', sub: '先找齐己方全部词卡获胜' }
+        ],
+        note: '两位队长坐同侧，其余猜手坐对面；队长除提示词外不能给任何暗示。'
+      },
+      {
         id: 'actions',
         icon: '⚡',
         title: '行动速查',
         subtitle: '队长能说什么',
         type: 'list',
+        section: 'reference',
+        group: '关键信息速查',
         items: [
           { tag: '✓', text: '提示 = <span class="hl">一个词 + 一个数字</span>，数字代表相关的己方词卡数量。' },
           { tag: '✗', text: '不能说出词卡上的原词，也不能说它的<span class="hl">谐音或变体</span>。' },
@@ -80,6 +165,8 @@ window.GAMES = [
         title: '得分与胜负',
         subtitle: '关键判定一览',
         type: 'list',
+        section: 'learn',
+        group: '回合结束',
         items: [
           { tag: '红', text: '红队找齐全部 <span class="hl">9 张红卡</span> → 红队获胜。' },
           { tag: '蓝', text: '蓝队找齐全部 <span class="hl">8 张蓝卡</span> → 蓝队获胜。' },
@@ -94,6 +181,8 @@ window.GAMES = [
         title: '队长颜色图',
         subtitle: '仅主持人可见',
         type: 'spymaster',
+        section: 'reference',
+        group: '关键信息速查',
         hostOnly: true,
         note: '把主持人的手机/平板拿给自己看，别让猜手瞄到颜色。点「重新洗牌」可重开一局。'
       }
@@ -126,11 +215,45 @@ window.GAMES = [
 
     cards: [
       {
+        id: 'resources',
+        icon: '📚',
+        title: '规则资料',
+        subtitle: '规则书 · BGG · 出版社',
+        type: 'resources',
+        section: 'resources',
+        group: '规则资料',
+        links: [
+          { icon: '🌐', title: 'BoardGameGeek · Dune: Imperium', desc: '评分、版本、官方 FAQ 与规则文件', url: 'https://boardgamegeek.com/boardgame/316549/dune-imperium', tag: 'BGG' },
+          { icon: '🏢', title: 'Dire Wolf Digital 官网', desc: '出版社与游戏介绍', url: 'https://direwolfdigital.com/dune-imperium/', tag: '官网' }
+        ],
+        localNote: '本地规则书（不上传公开仓库）：rules/沙丘：帝国/ 下含基础版、伊克斯崛起、不朽之躯三本中文 PDF。'
+      },
+      {
+        id: 'components',
+        icon: '🧰',
+        title: '组件清单',
+        subtitle: '按人数同步需要的配件',
+        type: 'components',
+        section: 'setup',
+        group: '按人数组件',
+        items: [
+          { tag: '共用', text: '主版图、门泰特标记、4 个派系结盟标记、帝国牌与密谋牌、储备区三叠、冲突牌库（4 张 3 级 + 5 张 2 级 + 1 张 1 级）、公共香料 / 宇宙索 / 水供应区。' },
+          { tag: '每人', text: '领袖牌 1 张 + 10 张起始牌库、2 个特使放领袖牌上（第 3 个剑术大师放版图旁）、4 个影响力方块、12 个军队方块（取 3 个进军营）、1 水资源。' },
+          { tag: '分数', text: '起始分数：<b>4 人局从 1 分起</b>，其余人数从 0 分起；战力 0；影响力方块各放 1 格。', minPlayers: 4, maxPlayers: 4 },
+          { tag: '1–2', text: '单人或双人游戏需另按《哈葛尔家族说明书》设置劲敌（Automa）；双人也可按规则书改用自己的对抗规则。', minPlayers: 1, maxPlayers: 2 },
+          { tag: '3–4', text: '常规对抗，随机决定起始玩家；冲突奖励 4 人局发到第三名，其余人数只发前两名。', minPlayers: 3, maxPlayers: 4 },
+          { tag: '伊', module: 'ix', text: '伊克斯版图、18 块技术板块分 3 叠、巨贸联会覆盖板块、35 张帝国牌、17 张密谋牌、6 张领袖牌、每人 2 个无畏舰标记、运输舰记录条。' },
+          { tag: '特', module: 'immortality', text: '贝尼·特莱拉版图与研究站覆盖板块、41 张帝国牌、26 张密谋牌、记录条第 4 格放 3 香料；每人 2 个特莱拉指示物 + 1 个家族原子标记，起始牌移出 3 张厄拉科斯、加入 3 张实验。' }
+        ]
+      },
+      {
         id: 'setup',
         icon: '🎴',
         title: '开局设置',
         subtitle: '基础版 · 摆桌顺序',
         type: 'list',
+        section: 'setup',
+        group: '开局摆桌',
         items: [
           { tag: '01', text: '版图居中：放上<span class="hl">门泰特</span>标记与 4 个派系结盟标记；帝国牌洗匀翻开 <b>5 张</b>作供应区，密谋牌洗匀，储备区按「厄拉科斯使团 / 香料永流传 / 空间折叠」分三叠。' },
           { tag: '02', text: '冲突牌库：<b>4 张 3 级</b>垫底 → 随机 <b>5 张 2 级</b> → 随机 <b>1 张 1 级</b>，共 10 张；多余的不看、放回盒中。' },
@@ -146,6 +269,8 @@ window.GAMES = [
         title: '扩展开局增量',
         subtitle: '按已开启的扩展叠加',
         type: 'list',
+        section: 'setup',
+        group: '开局摆桌',
         modules: ['ix', 'immortality'],
         items: [
           { tag: '伊', module: 'ix', text: '放<span class="hl">伊克斯版图</span>于右侧；18 块技术板块洗匀分 3 叠、每叠 6 块，翻开每叠顶块；巨贸联会覆盖板块盖住原兰兹拉德/巨贸联会位置。' },
@@ -157,11 +282,29 @@ window.GAMES = [
         ]
       },
       {
+        id: 'tips',
+        icon: '💡',
+        title: '策略要点',
+        subtitle: '给新玩家的几条建议',
+        type: 'list',
+        section: 'learn',
+        group: '策略要点',
+        items: [
+          { tag: '1', text: '特使回合先算<span class="hl">费用与需求</span>再拿效果：位置费用必须在拿到任何效果之前付清。' },
+          { tag: '2', text: '冲突区有军队 / 战斗单位才能打<span class="hl">战斗密谋牌</span>；战力 0 拿不到任何奖励，别白送兵进去。' },
+          { tag: '3', text: '派系影响力到 <b>2</b> 立即 +1 VP，到 <b>4</b> 上记录条并抢结盟标记；跌破 2 会掉分，4 点的记录条奖励不退回。' },
+          { tag: '4', text: '招募点数不跨轮，买到的牌<span class="hl">直接进弃牌堆</span>；本轮洗不到就别硬堆招募。' },
+          { tag: '5', text: '卡牌 text 与规则书冲突时<span class="hl">以卡牌为准</span>；音言封锁的位置连渗透也进不去。' }
+        ]
+      },
+      {
         id: 'goal',
         icon: '🎯',
         title: '胜利条件',
         subtitle: '何时结束 · 怎么算赢',
         type: 'goal',
+        section: 'learn',
+        group: '回合结束',
         headline: '轮次结束时达到 10 胜利点数，或冲突牌库抽空',
         points: [
           { label: '10 点', value: '达到即触发游戏结束', cls: 'red' },
@@ -178,6 +321,8 @@ window.GAMES = [
         title: '一轮五阶段',
         subtitle: '阶段 1 → 5',
         type: 'steps',
+        section: 'learn',
+        group: '流程详解',
         steps: [
           { phase: '阶段 1', title: '轮次开始', detail: '从冲突牌库顶揭示 1 张新冲突牌；每位玩家从牌库抽 5 张牌作手牌。' },
           { phase: '阶段 2', title: '玩家回合', detail: '从起始玩家顺时针，每人做若干<span class="hl">特使回合</span>再做 1 个<span class="hl">揭示回合</span>；揭示后跳过本阶段余下回合。可随时打阴谋密谋牌。' },
@@ -192,6 +337,8 @@ window.GAMES = [
         title: '特使回合',
         subtitle: '打牌 → 派人 → 拿效果',
         type: 'steps',
+        section: 'learn',
+        group: '流程详解',
         steps: [
           { phase: 'STEP 1', title: '打 1 张牌', detail: '正面打出，选卡上<span class="hl">一个特使图标</span>，把领袖牌上一名特使派到同图标且无人占据的版图位置。' },
           { phase: 'STEP 2', title: '付费用 / 满足需求', detail: '位置费用必须在拿到任何效果<span class="hl">之前</span>支付；特殊需求如泰布穴地需 2 点弗雷曼影响力。' },
@@ -205,6 +352,8 @@ window.GAMES = [
         title: '揭示回合',
         subtitle: '收尾 · 买牌 · 设战力',
         type: 'steps',
+        section: 'learn',
+        group: '流程详解',
         steps: [
           { phase: 'STEP 1', title: '揭示全部手牌', detail: '公开剩余手牌，执行其揭示效果；此前特使回合打出的牌不执行揭示效果。' },
           { phase: 'STEP 2', title: '花招募点数买牌', detail: '买帝国供应区 5 张或储备区「厄拉科斯使团 / 香料永流传」；新牌<span class="hl">直接进弃牌堆</span>；招募点数不跨轮，用完即弃。' },
@@ -213,11 +362,46 @@ window.GAMES = [
         ]
       },
       {
+        id: 'faq',
+        icon: '❓',
+        title: '常见问题 FAQ',
+        subtitle: '点开看答案',
+        type: 'faq',
+        section: 'reference',
+        group: 'FAQ',
+        items: [
+          { q: '一局什么时候结束？', a: '任一玩家达到 10 VP 或冲突牌库抽空即触发结束；先打完终局密谋牌，再比最终分数。平局依次比香料、宇宙索、水、军营里的军队。' },
+          { q: '新买的牌什么时候能用到？', a: '买牌时直接进弃牌堆，本轮不会进手牌；招募点数也不跨轮，轮末弃掉。' },
+          { q: '并列第一怎么发冲突奖励？', a: '并列第一无人获胜，所有并列者拿第二栏（4 人局其余人仍争第三）；并列第二都拿第三栏；战力 0 者不拿奖。' },
+          { q: '战斗结束后军队去哪？', a: '冲突区所有军队回个人供应区（不是军营），所有战力指示物归 0。' },
+          { q: '一回合能打几张特使牌？', a: '特使回合可以连续打多张牌、派多名特使，但每人一回合只做 1 个揭示回合；揭示之后本阶段余下回合跳过。' }
+        ]
+      },
+      {
+        id: 'flow',
+        icon: '🧭',
+        title: '回合流程图',
+        subtitle: '一眼看清顺序',
+        type: 'flow',
+        section: 'reference',
+        group: '回合流程图',
+        nodes: [
+          { n: '1', title: '轮次开始', sub: '揭示 1 张新冲突牌；每人抽 5 张' },
+          { n: '2', title: '玩家回合', sub: '若干特使回合 + 1 次揭示回合' },
+          { n: '3', title: '战斗', sub: '打战斗密谋 → 按战力发奖 → 军队回供应区' },
+          { n: '4', title: '造物主', sub: '三个大盆地无特使则各囤 1 香料' },
+          { n: '5', title: '召回', sub: '收回特使与门泰特，起始玩家顺延' }
+        ],
+        note: '达到 10 VP 或冲突牌库抽空时，在召回阶段进入终局：先打终局密谋牌，再比总分。'
+      },
+      {
         id: 'combat',
         icon: '⚔️',
         title: '战斗与奖励',
         subtitle: '战力 · 平局 · 控制地点',
         type: 'list',
+        section: 'reference',
+        group: '关键信息速查',
         items: [
           { tag: '1', text: '战力最高者拿冲突牌<span class="hl">第一栏</span>，第二拿第二栏，4 人局第三拿第三栏；战力 <b>0</b> 者不获任何奖励。' },
           { tag: '=', text: '并列第一：<span class="hl">无人获胜</span>，全部平局者拿第二栏（4 人时其余人仍争第三）；并列第二都拿第三栏；并列第三无奖。' },
@@ -232,6 +416,8 @@ window.GAMES = [
         title: '派系与结盟',
         subtitle: '四大派系 · 影响力阈值',
         type: 'list',
+        section: 'reference',
+        group: '关键信息速查',
         items: [
           { tag: '4', text: '皇帝、宇航公会、贝尼·杰瑟里特姐妹会、弗雷曼人；派特使去对应派系位置即 <b>+1 影响力</b>。' },
           { tag: '2', text: '达到 <span class="hl">2 点</span> → 立即 <b>+1 VP</b>；之后跌破 2 点则失去这 1 点。' },
@@ -245,6 +431,8 @@ window.GAMES = [
         title: '版图位置速查',
         subtitle: '⚔ = 战斗位置，可部署军队',
         type: 'table',
+        section: 'reference',
+        group: '关键信息速查',
         columns: ['位置', '图标 / 条件', '效果'],
         rows: [
           { cells: ['厄拉奇恩', '城市 ⚔', '征兵1、抽1牌；控制者+1宇宙索'] },
@@ -282,6 +470,8 @@ window.GAMES = [
         title: '图标与关键词',
         subtitle: '基础 + 已开启扩展',
         type: 'list',
+        section: 'reference',
+        group: '关键信息速查',
         items: [
           { tag: '招', text: '<span class="hl">招募点数</span>：用于买牌，不跨轮；新买的牌先进弃牌堆。' },
           { tag: '兵', text: '<span class="hl">征兵</span>：从供应区取 1 军队进军营；若本回合派往战斗位置可直接部署。' },
@@ -307,6 +497,8 @@ window.GAMES = [
         title: '伊克斯崛起',
         subtitle: '技术 · 运输舰 · 无畏舰 · 史诗',
         type: 'list',
+        section: 'reference',
+        group: '关键信息速查',
         modules: ['ix'],
         items: [
           { tag: '技', text: '<span class="hl">技术板块</span>：18 块分 3 叠，执行技术图标可选三叠顶块之一、付香料后公开持有；数量无上限，拿完不补。部分板块每轮限一次：执行时翻面，阶段 1 翻回。' },
@@ -323,6 +515,8 @@ window.GAMES = [
         title: '不朽之躯',
         subtitle: '科研 · 特莱拉 · 改造 · 原子标记',
         type: 'list',
+        section: 'reference',
+        group: '关键信息速查',
         modules: ['immortality'],
         items: [
           { tag: '科', text: '<span class="hl">科研区域</span>：执行科研图标向右推进（多数有右上/右下两选，不可左或直上直下），到达新格立即拿效果；单基因竖排后可将新获特莱拉牌放牌库顶，双基因竖排后科研改为<span class="hl">抽 1 张牌</span>。' },
@@ -352,11 +546,47 @@ window.GAMES = [
 
     cards: [
       {
+        id: 'resources',
+        icon: '📚',
+        title: '规则资料',
+        subtitle: '规则书 · BGG · 出版社',
+        type: 'resources',
+        section: 'resources',
+        group: '规则资料',
+        links: [
+          { icon: '🌐', title: 'BoardGameGeek · Greenwood', desc: '评分、版本、规则文件与讨论区', url: 'https://boardgamegeek.com/boardgame/469383/greenwood', tag: 'BGG' },
+          { icon: '🏢', title: 'Capstone Games 官网', desc: '英文版出版社', url: 'https://capstonegames.com/', tag: '官网' },
+          { icon: '🏢', title: 'Feuerland Spiele 官网', desc: '德文版出版社', url: 'https://feuerland-spiele.de/', tag: '官网' }
+        ],
+        localNote: '本地规则书（不上传公开仓库）：rules/苍林秘境/Greenwood-Rules_EN_Capstone_V1-1_web_2.pdf（英文 Capstone 版）。'
+      },
+      {
+        id: 'components',
+        icon: '🧰',
+        title: '组件清单',
+        subtitle: '按人数同步需要的配件',
+        type: 'components',
+        section: 'setup',
+        group: '按人数组件',
+        items: [
+          { tag: '共用', text: '图板（昼夜两面任选，效果相同）、55 张基础同伴牌、5 张威胁牌（第 I 轮 1 张明放，第 II / III 轮各 2 张暗放）、高塔标记 I / II / III（I、II 轮各 1 个，III 轮 2 个）。' },
+          { tag: '共用', text: '被囚生物按 A 小型 / B 大型分两叠，各随机翻 1 只；供应区备好远足标记、获救生物、光精灵、威胁指示物、知识、守护标记；黄昏标记先放基本板旁。' },
+          { tag: '每人', text: '基本板 1 块（氏族模式换氏族板）、潜艇 1 艘（首局建议「0」号）、按板色 2 个能量 + 1 个间谍放板上、另 2 个能量 + 1 个间谍放供应区、力量 / 寻路标记各 1、分数标记放 5 分起点、原初之灵立绘。' },
+          { tag: '手牌', text: '每人抽 6 张，选 1 张面朝上放同伴区当起始同伴，剩 <b>5 张</b>为起始手牌；见过「琥珀灵」的人当起始玩家。' },
+          { tag: '1', text: '单人按 2 人设置，另一位是「假想玩家」：只拿 1 块基本板和 <b>3 个能量标记</b>，不需要其他标记。', minPlayers: 1, maxPlayers: 1 },
+          { tag: '2–4', text: '每人各拿一套个人配件与潜艇；归返时起始玩家标记交给左边玩家。', minPlayers: 2, maxPlayers: 4 },
+          { tag: '氏', module: 'clans', text: '每人抽 1 张氏族牌定参战氏族，拿对应氏族板替换基本板、氏族标记与远古法术；把在场氏族全部同伴牌 + 所有无氏族归属同伴牌一起洗成牌库。起始同伴上放 1 个远足标记。' },
+          { tag: '配', module: 'clans', text: '酿酒大师局每人另拿 1 个药水架 + 5 瓶药水；飞鸟学者局每人 5 本年鉴；自由思想者洗匀魔法物品，根须反叛者摆出罗盘，菌菇海盗摆出补给；喵拟族不拿专属配件。' }
+        ]
+      },
+      {
         id: 'setup',
         icon: '🎴',
         title: '开局设置',
         subtitle: '基础版 · 摆桌顺序',
         type: 'list',
+        section: 'setup',
+        group: '开局摆桌',
         items: [
           { tag: '01', text: '只拿右下角带<span class="hl">基础游戏图标</span>的 55 张同伴牌，洗匀面朝下放图板旁，留出弃牌堆位置。' },
           { tag: '02', text: '图板居中，昼夜两面任选（除插画外完全相同）。见过「琥珀灵」的人当起始玩家，拿起始玩家标记。' },
@@ -376,11 +606,29 @@ window.GAMES = [
         ]
       },
       {
+        id: 'tips',
+        icon: '💡',
+        title: '策略要点',
+        subtitle: '给新玩家的几条建议',
+        type: 'list',
+        section: 'learn',
+        group: '策略要点',
+        items: [
+          { tag: '1', text: '只有 <b>3 轮</b>，结束比想象中快：出发阶段把魔力花在<span class="hl">移除远足标记</span>上，往往比硬凑法术更划算。' },
+          { tag: '2', text: '黎明每个未用的能量与间谍各得 <b>1 分</b>；第 3 轮留着不用，有时比冒险行动更稳。' },
+          { tag: '3', text: '间谍能复制对手同伴的能力，且<span class="hl">不给对方加分</span>（氏族模式带装备 / 灵感时才给 2 分），是低成本跟车的钥匙。' },
+          { tag: '4', text: '行动前先看<span class="hl">本轮威胁触发器</span>：冥界法球、暗月、刺骨之风都会改变学习 / 移动 / 高塔的收益。' },
+          { tag: '5', text: '潜艇拼放兼顾<span class="hl">即时奖励</span>与完成奖励；金蜂鸟占 2 格，提前留好位置。' }
+        ]
+      },
+      {
         id: 'goal',
         icon: '🎯',
         title: '游戏目标',
         subtitle: '三个夜晚 · 分数最高者胜',
         type: 'goal',
+        section: 'learn',
+        group: '回合结束',
         headline: '3 轮（三个夜晚）结束后，分数最高的玩家获胜',
         points: [
           { label: '救援', value: '获救生物按标记上的分数计分', cls: 'red' },
@@ -396,6 +644,8 @@ window.GAMES = [
         title: '一轮流程',
         subtitle: '黄昏 → 出发 → 深夜 → 黎明 → 归返',
         type: 'steps',
+        section: 'learn',
+        group: '流程详解',
         steps: [
           { phase: '阶段 1', title: '黄昏阶段（同时）', detail: '第 1 轮把黄昏标记放到任一黄昏效果上，之后每轮移到另一个效果；执行除标记所在以外的 <b>2 个</b>可见效果。' },
           { phase: '阶段 2', title: '出发阶段（同时）', detail: '每个魔力可移除 1 个远足标记或施放法术；不必全花，<span class="hl">本阶段获得的魔力不能用</span>。' },
@@ -410,6 +660,8 @@ window.GAMES = [
         title: '黄昏阶段',
         subtitle: '同时进行 · 标记放哪就不做哪',
         type: 'list',
+        section: 'learn',
+        group: '流程详解',
         items: [
           { tag: '标', text: '第 1 轮：黄昏标记放到任一黄昏效果上；之后每轮移到<span class="hl">另一个</span>效果（第 3 轮可以放回第 1 轮那个）。' },
           { tag: '选', text: '执行 3 个可见效果中除标记所在以外的 2 个，顺序任意；不想做的直接跳过，视为放弃。' },
@@ -426,6 +678,8 @@ window.GAMES = [
         title: '出发阶段',
         subtitle: '魔力能做什么 · 什么算法术',
         type: 'list',
+        section: 'learn',
+        group: '流程详解',
         items: [
           { tag: '×1', text: '每个魔力二选一：<span class="hl">移除远足标记</span>（从同伴上拿回供应区）或<span class="hl">施放法术</span>；可多次移除。' },
           { tag: '!', text: '不必花光魔力；没有魔力就什么都不做；本阶段获得的魔力<span class="hl">不能在本阶段使用</span>。' },
@@ -443,6 +697,8 @@ window.GAMES = [
         title: '深夜阶段',
         subtitle: '轮流用标记 · 直到全员弃权',
         type: 'list',
+        section: 'learn',
+        group: '流程详解',
         items: [
           { tag: '序', text: '从起始玩家起顺时针轮流；轮到你时用 1 个标记或弃权，然后换下一位；<span class="hl">弃权后本阶段不再行动</span>，全员弃权进入黎明。' },
           { tag: '能', text: '<span class="hl">能量标记</span>：放到自己某位同伴（或原初之灵）上方的能量格，使用该同伴的能力；该同伴上尚不能有能量或远足标记。' },
@@ -458,6 +714,8 @@ window.GAMES = [
         title: '黎明阶段',
         subtitle: '清点未用标记 · 第三轮到此结束',
         type: 'list',
+        section: 'learn',
+        group: '流程详解',
         items: [
           { tag: '分', text: '每个<span class="hl">未用掉的能量标记</span>和<span class="hl">未用掉的间谍</span>各得 <b>1 分</b>。' },
           { tag: '药', module: 'clans', text: '掠夺药水架（仅酿酒大师在场）：药水架上还有药水时，可任意喝下其中几瓶，按「药水效果」执行；喝掉的药水从架上弃置，空出的格子留空即可。' },
@@ -470,6 +728,8 @@ window.GAMES = [
         title: '森林行动',
         subtitle: '放标记 → 移动 → 执行终点行动',
         type: 'steps',
+        section: 'learn',
+        group: '流程详解',
         steps: [
           { phase: 'STEP 1', title: '放远足标记', detail: '放到自己一位同伴上：该同伴<span class="hl">既无能量标记也无远足标记</span>，且不是原初之灵。若是因同伴能力（用能量 / 间谍）才得以执行森林行动，则跳过这一步。' },
           { phase: 'STEP 2', title: '移动', detail: '原初之灵最多移动<span class="hl">寻路值</span>步；可以少走，但中途不能停、不能做别的事；不能停在有其他原初之灵的格子（它们不影响你的移动路线）。' },
@@ -482,6 +742,8 @@ window.GAMES = [
         title: '学习与知识',
         subtitle: '弃牌换知识 · 三种颜色',
         type: 'list',
+        section: 'learn',
+        group: '流程详解',
         items: [
           { tag: '学', text: '<span class="hl">学习</span>：弃 1 张手牌，拿对应知识放到基本板底部空着的知识库；每个知识库只放 1 个知识，满了可先弃 1 个旧知识腾位。' },
           { tag: '识', text: '3 种知识：<span class="dot red"></span>红·<b>破除魔咒</b>、<span class="dot blue"></span>蓝·<b>洞察陷阱</b>、黄·<b>看破幻象</b>。' },
@@ -496,6 +758,8 @@ window.GAMES = [
         title: '救援与潜艇',
         subtitle: '弃知识得分 · 板块拼放拿奖励',
         type: 'list',
+        section: 'learn',
+        group: '流程详解',
         items: [
           { tag: '需', text: '被囚生物标明救援所需的知识；只有<span class="hl">标有 B（来自 B 叠）</span>的生物才额外需要 1 个知识。标记还显示获救后得分与形状。' },
           { tag: '救', text: '从基本板弃掉对应数量、种类的知识；<span class="hl">立即得分</span>，再把获救生物放进潜艇。金蜂鸟是 1 对，要放 2 块。' },
@@ -511,6 +775,8 @@ window.GAMES = [
         title: '光精灵与高塔',
         subtitle: '两种森林行动的细节',
         type: 'list',
+        section: 'learn',
+        group: '流程详解',
         items: [
           { tag: '灵', text: '<span class="hl">光精灵行动</span>：拿 1 个光精灵（颜色不限），按潜艇规则放置，立即拿奖励。' },
           { tag: '换', text: '此外可把 1 个知识换成任意其他知识：从知识库移走 1 个，拿 1 个新知识放上；这<span class="hl">不算获得知识</span>（如威胁）。' },
@@ -524,6 +790,8 @@ window.GAMES = [
         title: '寻路 · 力量 · 能量 · 间谍',
         subtitle: '基本板上的几条轨道',
         type: 'list',
+        section: 'learn',
+        group: '流程详解',
         items: [
           { tag: '寻', text: '<span class="hl">寻路轨道</span>（图板底）：等级决定一回合最多走几步，范围越大走得越远；经过环形轨道末尾的加分格<span class="hl">立即</span>拿，绕回后可再拿；等级不累加。' },
           { tag: '力', text: '<span class="hl">力量轨道</span>：每次「强化」前进 1 格；走到最后一格还要再强化，改为拿该轨道最后一格的奖励。' },
@@ -533,11 +801,47 @@ window.GAMES = [
         ]
       },
       {
+        id: 'faq',
+        icon: '❓',
+        title: '常见问题 FAQ',
+        subtitle: '点开看答案',
+        type: 'faq',
+        section: 'reference',
+        group: 'FAQ',
+        items: [
+          { q: '出发阶段刚获得的魔力能马上用吗？', a: '不能。出发阶段获得的魔力只能留到之后的轮次；已有魔力也不必花光。' },
+          { q: '哪些生物救援时要多花 1 个知识？', a: '只有标记上带 B（来自 B 叠）的大型生物才额外需要 1 个知识；A 叠小型生物按标记上写的算。' },
+          { q: '救出生物后从哪叠翻牌补位？', a: '从被救生物对应的 A 叠或 B 叠顶部翻 1 只补到空位；对应叠空了就不补，位置留空。' },
+          { q: '魔力有上限吗？', a: '有，上限 5；到达上限后不再增加。' },
+          { q: '「每当…」能力能用本回合刚拿到的东西触发吗？', a: '不能。回合开始时必须已满足条件，本回合才拿到的不算。' },
+          { q: '氏族模式里喵拟族参战怎么组牌库？', a: '喵拟族没有自己的同伴牌、远古法术和独特能力，也不往牌库加牌；只用其他在场氏族的全部同伴牌 + 所有无氏族归属的同伴牌。', module: 'clans' }
+        ]
+      },
+      {
+        id: 'flow',
+        icon: '🧭',
+        title: '回合流程图',
+        subtitle: '一眼看清顺序',
+        type: 'flow',
+        section: 'reference',
+        group: '回合流程图',
+        nodes: [
+          { n: '1', title: '黄昏阶段', sub: '同时 · 标记放哪就不做哪，其余 2 个效果任选' },
+          { n: '2', title: '出发阶段', sub: '同时 · 花魔力移除远足标记或施法（新得魔力不可用）' },
+          { n: '3', title: '深夜阶段', sub: '轮流 · 用能量 / 间谍 / 远足标记行动，或弃权' },
+          { n: '4', title: '黎明阶段', sub: '未用能量 / 间谍各 1 分；第 3 轮到此结束' },
+          { n: '5', title: '归返', sub: '同时 · 收回标记、换高塔、翻威胁、调手牌至 5、换起始玩家' }
+        ],
+        note: '第 3 轮黎明结束后结算最终分数；平局先比获救生物数，再比潜艇顶部被囚生物格数。'
+      },
+      {
         id: 'potions',
         icon: '🧪',
         title: '药水效果',
         subtitle: '喝下后执行',
         type: 'table',
+        section: 'reference',
+        group: '关键信息速查',
         modules: ['clans'],
         columns: ['药水', '效果'],
         rows: [
@@ -554,6 +858,8 @@ window.GAMES = [
         title: '通用规则',
         subtitle: '弃牌 · 分数 · 每当 · 终局',
         type: 'list',
+        section: 'reference',
+        group: '关键信息速查',
         items: [
           { tag: '弃', text: '「弃牌」默认指<span class="hl">手牌</span>；要弃别的牌会写明（如「弃 1 个氏族标记」）；弃掉的牌都进弃牌堆。' },
           { tag: '满', text: '5 个同伴位都满了还要出同伴：放到任意一位同伴的位置上，<span class="hl">旧同伴进弃牌堆</span>，其身上的标记全部归还。' },
@@ -571,6 +877,8 @@ window.GAMES = [
         title: '威胁一览',
         subtitle: '负面效果 · 行动前先看触发器',
         type: 'list',
+        section: 'reference',
+        group: '关键信息速查',
         items: [
           { tag: '1', text: '<b>末日使者</b>：用间谍时 −2 分；不足 2 分不能用间谍。' },
           { tag: '2', text: '<b>邪恶预言</b>：高塔行动时须弃 1 张牌。' },
@@ -595,6 +903,8 @@ window.GAMES = [
         title: '高塔效果',
         subtitle: '图板印刷 · 第 I–II 轮 · 第 III 轮',
         type: 'table',
+        section: 'reference',
+        group: '关键信息速查',
         columns: ['出处', '高塔效果'],
         rows: [
           { cells: ['图板', '弃 2 张牌，得 1 寻路'] },
@@ -618,6 +928,8 @@ window.GAMES = [
         title: '单人规则',
         subtitle: '假想玩家 · 计分等级',
         type: 'list',
+        section: 'reference',
+        group: '关键信息速查',
         items: [
           { tag: '设', text: '按 2 人设置；另一位是「假想玩家」：拿 1 块基本板和 <b>3 个能量标记</b>，不需要其他标记。' },
           { tag: '氏', module: 'clans', text: '随机选 2 个氏族，一个给自己，另一个给假想玩家：配氏族板、1 个氏族标记和同伴牌，洗进同一牌库。' },
@@ -633,6 +945,8 @@ window.GAMES = [
         title: '氏族模式规则',
         subtitle: '各阶段的改动 · 弃牌与花费',
         type: 'list',
+        section: 'reference',
+        group: '关键信息速查',
         modules: ['clans'],
         items: [
           { tag: '独', text: '每个独特能力都要<span class="hl">弃 1 张牌</span>才能把对应氏族标记放入行动；标明「免费」的不用弃。' },
@@ -656,6 +970,8 @@ window.GAMES = [
         title: '七大氏族',
         subtitle: '原初之灵 · 同伴能力 · 独特能力',
         type: 'table',
+        section: 'reference',
+        group: '关键信息速查',
         columns: ['氏族', '原初之灵 / 远古法术', '同伴专属能力', '独特能力'],
         modules: ['clans'],
         rows: [
@@ -663,7 +979,7 @@ window.GAMES = [
           { cells: ['飞鸟学者 · ★', '抽 1 张牌、写 1 本年鉴、得 1 寻路 / 「认知之羽」免费写 1 本年鉴', '写 1 本年鉴；弃知识', '「写年鉴」：弃 1 张牌拿 1 本年鉴放氏族板最左空位；有年鉴时学习可以不弃牌，也可只填年鉴右侧的知识库'] },
           { cells: ['自由思想者 · ★★', '抽 1 张牌、充能 1 个魔法物品、强化 / 「创造混沌」免费充能 1 个魔法物品', '充能 1 个魔法物品；产生 1 个氏族标记；弃 1 个氏族标记', '「充能魔法物品」：弃 1 张牌，从面朝下的物品堆顶随机拿 1 个放到同伴空位（每人限 1 个）；激活时可耗 1 能量使用其效果，间谍使用 +2 分；「弃氏族标记」可弃 1 件装备 / 灵感 / 年鉴 / 药水'] },
           { cells: ['根须反叛者 · ★★', '抽 4 张牌、产生 1 个罗盘 / 「根源之力」抽 1 张牌、产生 1 个罗盘', '产生 1 个罗盘；同伴法术的一部分可当法术施放', '「产生罗盘」：弃 1 张牌拿 1 个罗盘放到同伴空位（每人限 1 个）；带罗盘的同伴做高塔行动额外 +1 寻路（罗盘须在行动开始前已装备）'] },
-          { cells: ['酿造大师 · ★★★', '抽 1 张牌、酿造至多 2 瓶药水 / 「秘方」抽 2 张牌、酿造 1 瓶药水', '酿造 1 瓶药水；喝 1 瓶药水；移除 1 个远足标记', '「酿造药水」：弃 1 张牌拿 1 瓶药水放氏族板最底空位，最多 5 瓶；喝药水 = 弃 1 瓶并执行其效果；黄昏阶段多一步「掠夺药水架」'] },
+          { cells: ['酿造大师 · ★★★', '抽 1 张牌、酿造至多 2 瓶药水 / 「秘方」抽 2 张牌、酿造 1 瓶药水', '酿造 1 瓶药水；喝 1 瓶药水；移除 1 个远足标记', '「酿造药水」：弃 1 张牌拿 1 瓶药水放氏族板最底空位，最多 5 瓶；喝药水 = 弃 1 瓶并执行其效果；黎明阶段多一步「掠夺药水架」'] },
           { cells: ['菌菇海盗 · ★★★', '抽 2 张牌、获取 1 份补给 / 「菌丝霉菌」失去 1 分、获取 1 份补给', '获取 1 份补给；救援 1 个光精灵', '「获取补给」：弃 1 张牌，按所弃牌上的知识图标拿对应补给放潜艇：水 → 1 寻路，果实 → 学习 1 次，根茎 → 2 分或抽 3 张；每格可放 2 份同类，不能有 2 个半满的同类叠'] },
           { cells: ['喵拟族 · ★', '把同一法术施放至多 2 次（含远古法术） / 无', '无', '无独特能力、无同伴、无远古法术；靠复制别家法术吃饭'] }
         ]
@@ -674,6 +990,8 @@ window.GAMES = [
         title: '氏族力量轨道奖励',
         subtitle: '各氏族特殊格 · 另含常规能量 / 间谍格',
         type: 'table',
+        section: 'reference',
+        group: '关键信息速查',
         columns: ['氏族', '力量轨道特殊奖励'],
         modules: ['clans'],
         rows: [

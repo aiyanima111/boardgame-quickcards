@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>桌游速查卡</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 
@@ -35,6 +35,10 @@
       <div class="module-picker" id="module-picker" aria-label="选择扩展"></div>
     </div>
 
+    <!-- 四大板块 -->
+    <div class="section-bar" id="section-bar" aria-label="板块导航"></div>
+    <div class="group-bar" id="group-bar" aria-label="子分类导航"></div>
+
     <!-- 回合计数条 -->
     <div class="roundbar" id="roundbar">
       <div class="round-info">
@@ -55,6 +59,7 @@
         <div class="card-head">
           <span class="card-icon" id="card-icon"></span>
           <div class="card-titles">
+            <span class="card-group" id="card-group"></span>
             <h2 id="card-title"></h2>
             <p id="card-subtitle"></p>
           </div>
@@ -71,7 +76,7 @@
     <div class="swipe-hint" id="swipe-hint">← 左右滑动切换卡片 →</div>
   </div>
 
-  <script src="data.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="data.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

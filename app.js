@@ -1,6 +1,7 @@
 /* ============================================================
    桌游速查卡 — 交互逻辑
-   负责：多游戏切换、扩展开关、卡片渲染/切换、视角、主题、回合计数、队长颜色图
+   负责：多游戏切换、四大板块导航、扩展开关、按人数组件、
+         卡片渲染/切换、视角、主题、回合计数、队长颜色图
    ============================================================ */
 
 (function () {
@@ -8,6 +9,20 @@
 
   var games = window.GAMES || [window.GAME_DATA];
   var cards = [];
+
+  var SECTIONS = [
+    { id: 'setup', label: '开局设置', icon: '🎴' },
+    { id: 'learn', label: '规则教学', icon: '📖' },
+    { id: 'reference', label: '对局速查', icon: '⚡' },
+    { id: 'resources', label: '规则资料', icon: '📚' }
+  ];
+
+  var GROUP_ORDER = {
+    setup: ['按人数组件', '开局摆桌'],
+    learn: ['流程详解', '回合结束', '策略要点'],
+    reference: ['FAQ', '回合流程图', '关键信息速查'],
+    resources: ['规则资料']
+  };
 
   var STORE = {
     theme: 'cc_theme',
@@ -17,10 +32,13 @@
 
   var state = {
     gameId: load(STORE.game, games[0].id),
+    section: 'setup',
+    group: '',
     index: 0,
     view: 'player',       // 'player' | 'host'
     theme: load(STORE.theme, 'light'),
     round: 1,
+    playerCount: 0,      // 组件清单按人数筛选
     modules: [],         // 当前游戏已启用的扩展 id
     board: null
   };
@@ -30,8 +48,12 @@
     meta: document.getElementById('game-meta'),
     gamePicker: document.getElementById('game-picker'),
     modulePicker: document.getElementById('module-picker'),
+    sectionBar: document.getElementById('section-bar'),
+    groupBar: document.getElementById('group-bar'),
+    roundbar: document.getElementById('roundbar'),
     card: document.getElementById('card'),
     icon: document.getElementById('card-icon'),
+    cardGroup: document.getElementById('card-group'),
     cardTitle: document.getElementById('card-title'),
     cardSubtitle: document.getElementById('card-subtitle'),
     cardCount: document.getElementById('card-count'),
@@ -83,16 +105,44 @@
     return mods.some(function (m) { return on.indexOf(m) >= 0; });
   }
 
-  function visibleEntries(arr) {
-    return (arr || []).filter(matchModule);
+  function matchPlayers(entry) {
+    if (entry.minPlayers && state.playerCount < entry.minPlayers) return false;
+    if (entry.maxPlayers && state.playerCount > entry.maxPlayers) return false;
+    return true;
   }
 
-  function visibleCards() {
+  function visibleEntries(arr) {
+    return (arr || []).filter(function (e) { return matchModule(e) && matchPlayers(e); });
+  }
+
+  function sectionCards(sec) {
     var on = enabledModules();
     return currentGame().cards.filter(function (c) {
+      if ((c.section || 'reference') !== sec) return false;
       if (!c.modules) return true;
       return c.modules.some(function (m) { return on.indexOf(m) >= 0; });
     });
+  }
+
+  function visibleCards() {
+    var list = sectionCards(state.section);
+    if (state.group) {
+      list = list.filter(function (c) { return c.group === state.group; });
+    }
+    return list;
+  }
+
+  function sectionGroups(sec) {
+    var found = [], out = [];
+    sectionCards(sec).forEach(function (c) {
+      var g = c.group || '';
+      if (found.indexOf(g) < 0) found.push(g);
+    });
+    (GROUP_ORDER[sec] || []).forEach(function (g) {
+      if (found.indexOf(g) >= 0) out.push(g);
+    });
+    found.forEach(function (g) { if (out.indexOf(g) < 0) out.push(g); });
+    return out;
   }
 
   /* ---------- 初始化 ---------- */
@@ -109,6 +159,8 @@
     loadGameState();
     applyGameHeader();
     renderSelectors();
+    renderSectionBar();
+    renderGroupBar();
     renderTabs();
     renderCard();
     renderRound();
@@ -130,6 +182,13 @@
     var avail = (g.modules || []).map(function (m) { return m.id; });
     state.modules = mods.filter(function (m) { return avail.indexOf(m) >= 0; });
 
+    var sec = load(gameKey('section'), 'setup');
+    state.section = SECTIONS.some(function (s) { return s.id === sec; }) ? sec : 'setup';
+    state.group = '';
+
+    var pc = parseInt(load(gameKey('players'), String(g.minPlayers)), 10);
+    state.playerCount = Math.min(g.maxPlayers, Math.max(g.minPlayers, pc || g.minPlayers));
+
     state.board = null;
     if (g.id === 'codenames') {
       try {
@@ -137,6 +196,8 @@
         if (raw) state.board = JSON.parse(raw);
       } catch (e) {}
     }
+    var groups = sectionGroups(state.section);
+    state.group = groups[0] || '';
     cards = visibleCards();
   }
 
@@ -192,6 +253,8 @@
     applyGameHeader();
 
     renderSelectors();
+    renderSectionBar();
+    renderGroupBar();
     renderTabs();
     renderCard();
     renderRound();
@@ -203,10 +266,68 @@
     if (i >= 0) state.modules.splice(i, 1);
     else state.modules.push(id);
     save(gameKey('modules'), JSON.stringify(state.modules));
+    if (sectionGroups(state.section).indexOf(state.group) < 0) {
+      state.group = sectionGroups(state.section)[0] || '';
+    }
     cards = visibleCards();
     if (state.index >= cards.length) state.index = cards.length - 1;
     if (state.index < 0) state.index = 0;
     renderSelectors();
+    renderGroupBar();
+    renderTabs();
+    renderCard();
+  }
+
+  /* ---------- 四大板块 / 子分类 ---------- */
+  function renderSectionBar() {
+    el.sectionBar.innerHTML = '';
+    SECTIONS.forEach(function (s) {
+      var b = document.createElement('button');
+      b.className = 'section-btn' + (s.id === state.section ? ' active' : '');
+      b.innerHTML = '<span>' + s.icon + '</span>' + s.label;
+      b.addEventListener('click', function () { selectSection(s.id); });
+      el.sectionBar.appendChild(b);
+    });
+  }
+
+  function renderGroupBar() {
+    var groups = sectionGroups(state.section);
+    el.groupBar.innerHTML = '';
+    if (groups.length < 2) {
+      el.groupBar.classList.add('hidden');
+      return;
+    }
+    el.groupBar.classList.remove('hidden');
+    groups.forEach(function (g) {
+      var b = document.createElement('button');
+      b.className = 'group-chip' + (g === state.group ? ' active' : '');
+      b.textContent = g;
+      b.addEventListener('click', function () { selectGroup(g); });
+      el.groupBar.appendChild(b);
+    });
+  }
+
+  function selectSection(id) {
+    if (id === state.section) return;
+    state.section = id;
+    save(gameKey('section'), id);
+    state.group = sectionGroups(id)[0] || '';
+    state.index = 0;
+    cards = visibleCards();
+    renderSectionBar();
+    renderGroupBar();
+    renderTabs();
+    renderCard();
+    renderRound();
+    renderView();
+  }
+
+  function selectGroup(group) {
+    if (group === state.group) return;
+    state.group = group;
+    state.index = 0;
+    cards = visibleCards();
+    renderGroupBar();
     renderTabs();
     renderCard();
   }
@@ -235,7 +356,12 @@
   /* ---------- 卡片渲染（按 type 分发） ---------- */
   function renderCard() {
     var card = cards[state.index];
-    if (!card) return;
+    el.cardGroup.textContent = card ? (card.group || '') : '';
+    el.cardGroup.classList.toggle('hidden', !card || !card.group);
+    if (!card) {
+      el.body.innerHTML = '<div class="board-locked"><p>当前设置下没有卡片，试试切换扩展。</p></div>';
+      return;
+    }
     el.icon.textContent = card.icon;
     el.cardTitle.textContent = card.title;
     el.cardSubtitle.textContent = card.subtitle;
@@ -248,6 +374,10 @@
       case 'steps':      html = renderSteps(card); break;
       case 'table':      html = renderTable(card); break;
       case 'spymaster':  html = renderSpymaster(card); break;
+      case 'components': html = renderComponents(card); break;
+      case 'faq':        html = renderFaq(card); break;
+      case 'flow':       html = renderFlow(card); break;
+      case 'resources':  html = renderResources(card); break;
       default:           html = '<p>' + esc(card.subtitle || '') + '</p>';
     }
     el.body.innerHTML = html;
@@ -258,6 +388,54 @@
     el.card.style.animation = '';
 
     bindCardEvents();
+  }
+
+  function renderComponents(card) {
+    var g = currentGame();
+    var picker = '';
+    for (var n = g.minPlayers; n <= g.maxPlayers; n++) {
+      picker += '<button class="count-chip' + (n === state.playerCount ? ' active' : '') +
+        '" data-count="' + n + '">' + n + ' 人</button>';
+    }
+    var items = visibleEntries(card.items).map(function (item) {
+      return '<div class="list-item"><span class="tag">' + esc(item.tag) + '</span>' +
+             '<span class="text">' + item.text + '</span></div>';
+    }).join('');
+    return '<div class="comp-bar"><span class="comp-label">本局人数</span><div class="comp-chips">' +
+      picker + '</div></div>' +
+      '<div class="comp-note">已按 <b>' + state.playerCount + ' 人</b>' +
+      (state.modules.length ? ' · 已开启扩展' : '') + ' 同步下列配件</div>' +
+      '<div class="list">' + items + '</div>';
+  }
+
+  function renderFaq(card) {
+    return '<div class="faq">' + visibleEntries(card.items).map(function (item, i) {
+      return '<details class="faq-item"' + (i === 0 ? ' open' : '') + '>' +
+        '<summary><span class="faq-q">Q</span>' + esc(item.q) + '</summary>' +
+        '<div class="faq-a">' + item.a + '</div></details>';
+    }).join('') + '</div>';
+  }
+
+  function renderFlow(card) {
+    var nodes = visibleEntries(card.nodes).map(function (n) {
+      return '<div class="flow-node"><span class="flow-num">' + esc(n.n) + '</span>' +
+        '<div><div class="flow-title">' + esc(n.title) + '</div>' +
+        '<div class="flow-sub">' + esc(n.sub) + '</div></div></div>';
+    }).join('<div class="flow-arrow">↓</div>');
+    return '<div class="flow">' + nodes + '</div>' +
+      (card.note ? '<p class="flow-note">' + esc(card.note) + '</p>' : '');
+  }
+
+  function renderResources(card) {
+    var links = visibleEntries(card.links).map(function (l) {
+      return '<a class="res-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="res-icon">' + esc(l.icon) + '</span>' +
+        '<span class="res-text"><strong>' + esc(l.title) + '</strong>' +
+        '<small>' + esc(l.desc) + '</small></span>' +
+        '<span class="res-tag">' + esc(l.tag) + '</span></a>';
+    }).join('');
+    return '<div class="res-list">' + links + '</div>' +
+      (card.localNote ? '<p class="res-note">' + esc(card.localNote) + '</p>' : '');
   }
 
   function renderList(card) {
@@ -350,6 +528,13 @@
 
   /* ---------- 卡片内事件 ---------- */
   function bindCardEvents() {
+    el.body.querySelectorAll('.count-chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.playerCount = parseInt(b.getAttribute('data-count'), 10);
+        save(gameKey('players'), String(state.playerCount));
+        renderCard();
+      });
+    });
     var shuffleBtn = document.getElementById('board-shuffle');
     if (shuffleBtn) shuffleBtn.addEventListener('click', function () {
       generateBoard(); renderCard();
@@ -379,6 +564,8 @@
 
   /* ---------- 回合 ---------- */
   function renderRound() {
+    var show = state.section === 'learn' || state.section === 'reference';
+    el.roundbar.classList.toggle('hidden', !show);
     var label = currentGame().roundLabel || '回合';
     el.roundLabel.textContent = label;
     el.roundPlusLabel.textContent = '+1 ' + label;
